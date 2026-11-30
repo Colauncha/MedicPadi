@@ -3,7 +3,7 @@ import "./App.css";
 
 // Landing page
 import Home from "./pages/HomePage/Home.jsx";
-import PortalLogin from "./pages/Portal/PortalLogin.jsx";
+import PortalLogin from "./Pages/Portal/PortalLogin.jsx";
 
 // Doctor authentication pages
 import DoctorSignup from "./pages/authentication/doctors/signup";
@@ -52,10 +52,10 @@ import PatientDetails from "./pages/dashboard/doctorsPage/PatientDetails";
 import Profile from "./pages/dashboard/doctorsPage/Profile";
 import AppointmentPage from "./pages/dashboard/doctorsPage/AppointmentPage";
 import ReportPage from "./pages/dashboard/doctorsPage/ReportPage";
-import NotificationsPage from "./pages/dashboard/doctorsPage/NotificationsPage";
-import Policy from "./pages/dashboard/doctorsPage/Policy";
-import HelpCenter from "./pages/dashboard/doctorsPage/HelpCenter";
-import Settings from "./pages/dashboard/doctorsPage/Settings";
+import NotificationsPage from "./Pages/dashboard/doctorsPage/NotificationsPage";
+import Policy from "./Pages/dashboard/doctorsPage/Policy";
+import HelpCenter from "./Pages/dashboard/doctorsPage/HelpCenter";
+import Settings from "./Pages/dashboard/doctorsPage/Settings";
 
 // import VideoCallPage from "./pages/dashboard/doctorsPage/videoCallPage";
 
