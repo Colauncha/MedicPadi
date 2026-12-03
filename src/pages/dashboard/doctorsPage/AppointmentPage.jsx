@@ -163,8 +163,8 @@ const AppointmentDetails = ({
   </p>
 </div>
 
-      {(appointment.status === "scheduled" ||
-        appointment.status === "confirmed") && (
+{appointment.status === "confirmed" &&
+  appointment.paymentStatus === "completed" && (
         <button
           onClick={() => onJoin(appointment.id)}
           disabled={joinLoading}
