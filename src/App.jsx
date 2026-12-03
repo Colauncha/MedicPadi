@@ -26,7 +26,9 @@ import PharmacyProfile from "./pages/authentication/pharmacy/profile";
 // Laboratory dashboard pages
 import LabDashboard from "./pages/dashboard/laboratory/dashboard";
 import LabPatient from "./pages/dashboard/laboratory/patient";
-import LabPlaceholder from "./pages/dashboard/laboratory/placeholder";
+import LabPolicy from "./pages/dashboard/laboratory/Policy";
+import LabHelpCenter from "./pages/dashboard/laboratory/HelpCenter";
+import LabSettings from "./pages/dashboard/laboratory/Settings";
 import LabProfile from "./pages/dashboard/laboratory/profile";
 import LabAppointment from "./pages/dashboard/laboratory/appointment";
 import LabReport from "./pages/dashboard/laboratory/report";
@@ -41,6 +43,9 @@ import PharmProduct from "./pages/dashboard/pharmacy/product";
 import PharmOrder from "./pages/dashboard/pharmacy/order";
 import PharmCustomer from "./pages/dashboard/pharmacy/customers";
 import PharmPayment from "./pages/dashboard/pharmacy/payments";
+import PharmPolicy from "./pages/dashboard/pharmacy/Policy";
+import PharmHelpCenter from "./pages/dashboard/pharmacy/HelpCenter";
+import PharmSettings from "./pages/dashboard/pharmacy/Settings";
 
 // Waitlist
 import WaitlistPage from "./Pages/WaitlistPage";
@@ -100,27 +105,12 @@ function App() {
       <Route path="/labdashboard/test" element={<LabTest />} />
       <Route path="/labdashboard/test/add" element={<AddTest />} />
       <Route path="/labdashboard/department" element={<LabDepartment />} />
-      <Route
-        path="/labdashboard/department/add"
-        element={<AddDepartment />}
-      />
-      <Route
-        path="/labdashboard/appointments"
-        element={<LabAppointment />}
-      />
+      <Route path="/labdashboard/department/add" element={<AddDepartment />} />
+      <Route path="/labdashboard/appointments" element={<LabAppointment />} />
       <Route path="/labdashboard/reports" element={<LabReport />} />
-      <Route
-        path="/labdashboard/policy"
-        element={<LabPlaceholder title="Policy" />}
-      />
-      <Route
-        path="/labdashboard/help"
-        element={<LabPlaceholder title="Help Center" />}
-      />
-      <Route
-        path="/labdashboard/settings"
-        element={<LabPlaceholder title="Settings" />}
-      />
+      <Route path="/labdashboard/policy" element={<LabPolicy />} />
+      <Route path="/labdashboard/help" element={<LabHelpCenter />} />
+      <Route path="/labdashboard/settings" element={<LabSettings />} />
 
       {/* Pharmacy dashboard */}
       <Route path="/pharmdashboard" element={<PharmDashboard />} />
@@ -128,6 +118,9 @@ function App() {
       <Route path="/pharmdashboard/order" element={<PharmOrder />} />
       <Route path="/pharmdashboard/customers" element={<PharmCustomer />} />
       <Route path="/pharmdashboard/payments" element={<PharmPayment />} />
+      <Route path="/pharmdashboard/policy" element={<PharmPolicy />} />
+      <Route path="/pharmdashboard/help" element={<PharmHelpCenter />} />
+      <Route path="/pharmdashboard/settings" element={<PharmSettings />} />
 
       {/* Waitlist */}
       <Route path="/waitlist" element={<WaitlistPage />} />
@@ -139,7 +132,10 @@ function App() {
       <Route path="/docdashboard/profile" element={<Profile />} />
       <Route path="/docdashboard/appointments" element={<AppointmentPage />} />
       <Route path="/docdashboard/reports" element={<ReportPage />} />
-      <Route path="/docdashboard/notifications" element={<NotificationsPage />} />
+      <Route
+        path="/docdashboard/notifications"
+        element={<NotificationsPage />}
+      />
       <Route path="/docdashboard/policy" element={<Policy />} />
       <Route path="/docdashboard/help" element={<HelpCenter />} />
       <Route path="/docdashboard/settings" element={<Settings />} />
@@ -148,4 +144,3 @@ function App() {
 }
 
 export default App;
-
