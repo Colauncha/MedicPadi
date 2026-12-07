@@ -87,7 +87,7 @@ export const cancelAppointment = async (id) => {
 export const acceptAppointment = async (id) => {
   try {
     const response = await Fetch(`${BASE}/${id}/accept`, {
-      method: "PATCH",
+      method: "GET",
       headers: authHeaders(),
     });
 
