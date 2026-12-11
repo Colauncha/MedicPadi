@@ -1,5 +1,7 @@
+import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router";
 import "./App.css";
+import { ADMIN_BASE } from "./admin/config";
 
 // Landing page
 import Home from "./pages/HomePage/Home.jsx";
@@ -58,6 +60,9 @@ import HelpCenter from "./Pages/dashboard/doctorsPage/HelpCenter";
 import Settings from "./Pages/dashboard/doctorsPage/Settings";
 
 // import VideoCallPage from "./pages/dashboard/doctorsPage/videoCallPage";
+
+// Admin portal: separate chunk, only reachable via its (unlinked) URL.
+const AdminApp = lazy(() => import("./admin/AdminApp"));
 
 function App() {
   return (
@@ -143,6 +148,16 @@ function App() {
       <Route path="/docdashboard/policy" element={<Policy />} />
       <Route path="/docdashboard/help" element={<HelpCenter />} />
       <Route path="/docdashboard/settings" element={<Settings />} />
+
+      {/* Admin portal */}
+      <Route
+        path={`${ADMIN_BASE}/*`}
+        element={
+          <Suspense fallback={<div className="min-h-screen bg-[#f8f9fc]" />}>
+            <AdminApp />
+          </Suspense>
+        }
+      />
     </Routes>
   );
 }
