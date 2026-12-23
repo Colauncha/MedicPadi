@@ -9,7 +9,7 @@ import PortalLogin from "./pages/Portal/PortalLogin.jsx";
 import DoctorSignup from "./pages/authentication/doctors/signup";
 import DoctorSignin from "./pages/authentication/doctors/signin";
 import DoctorForgotPassword from "./pages/authentication/doctors/forgot-password";
-import DoctorProfile from "./pages/authentication/doctors/profile";
+// import DoctorProfile from "./pages/authentication/doctors/profile";
 
 // Laboratory authentication pages
 import LaboratorySignup from "./pages/authentication/laboratory/signup";
@@ -73,7 +73,7 @@ function App() {
         path="/doctor-forgot-password"
         element={<DoctorForgotPassword />}
       />
-      <Route path="/doctor-profile" element={<DoctorProfile />} />
+      {/* <Route path="/doctor-profile" element={<DoctorProfile />} /> */}
 
       {/* Laboratory authentication */}
       <Route path="/laboratory-signup" element={<LaboratorySignup />} />

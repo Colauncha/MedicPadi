@@ -38,6 +38,7 @@ function PatientList() {
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState(null);
   const [loadingStats, setLoadingStats] = useState(true);
+  const [copiedPatientId, setCopiedPatientId] = useState(null);
 
   const ITEMS_PER_PAGE = 7;
 
@@ -153,6 +154,19 @@ function PatientList() {
   const handleViewDetails = (patient) => {
     navigate(`/docdashboard/patient/${patient.id}`, { state: { patient } });
   };
+
+  const handleCopyPatientId = async (patientId) => {
+  try {
+    await navigator.clipboard.writeText(String(patientId));
+    setCopiedPatientId(patientId);
+
+    setTimeout(() => {
+      setCopiedPatientId(null);
+    }, 2000);
+  } catch (error) {
+    console.error("Failed to copy Patient ID:", error);
+  }
+};
 
   return (
     <DashboardLayout>
@@ -304,7 +318,18 @@ function PatientList() {
                     className="border-b border-gray-50 hover:bg-gray-50 transition-colors"
                   >
                     <td className="py-3 px-3 text-gray-700 text-xs">
-                      {patient.id}
+                      <div className="flex items-center gap-2">
+                         <span>{patient.id}</span>
+
+                         <button
+                           type="button"
+                           onClick={() => handleCopyPatientId(patient.id)}
+                           className="text-blue-600 hover:text-blue-800 text-xs font-medium whitespace-nowrap"
+                           title="Copy Patient ID"
+                         >
+                          {copiedPatientId === patient.id ? "Copied!" : "Copy"}
+                         </button>
+                      </div>
                     </td>
                     <td className="py-3 px-3 text-gray-800 text-xs font-medium">
                       {patient.name}

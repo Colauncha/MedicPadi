@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Link, useNavigate } from "react-router";
-import { loginUser } from "../../../api/auth.api";
+import { loginUser, getUserIdFromToken } from "../../../api/auth.api";
 import google from "../../../assets/google.svg";
 import doctor from "../../../assets/doctor.png";
 import apple from "../../../assets/apple.svg";
@@ -16,6 +16,7 @@ export default function DoctorSignin() {
   const [error, setError] = useState(null);
   const navigate = useNavigate();
 
+
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
     setFormData((prev) => ({
@@ -25,42 +26,51 @@ export default function DoctorSignin() {
     if (error) setError(null);
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!formData.email || !formData.password) {
-      setError("Please fill in all required fields.");
-      return;
+  
+
+const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  try {
+    setIsLoading(true);
+    setError("");
+
+    const response = await loginUser({
+      email: formData.email,
+      password: formData.password,
+    });
+
+    console.log("Login successful:", response);
+
+    // 1. Get the access token from the backend response
+    const accessToken = response?.token?.access_token;
+
+    if (!accessToken) {
+      throw new Error("No access token was returned.");
     }
 
-    try {
-      setIsLoading(true);
-      setError(null);
-      
-      const response = await loginUser({
-        email: formData.email,
-        password: formData.password,
-      });
-      console.log("Login successful", response);
+    // 2. Save the token
+    localStorage.setItem("token", accessToken);
 
-      // For token
-      const token = response?.access_token || response?.accessToken || response?.token;
-      if (token) {
-        localStorage.setItem("token", token.access_token);
-      } else {
-        console.warn(
-          "No token found in login response — check the actual field name and update this line.",
-        );
-      }
+    // 3. Get the doctor's user ID from the token
+    const userId = getUserIdFromToken(accessToken);
 
-      // Navigate to dashboard on success
-      navigate("/docdashboard"); 
-    } catch (err) {
-      console.error("Login failed", err);
-      setError(err.message || "Failed to sign in. Please try again.");
-    } finally {
-      setIsLoading(false);
+    if (!userId) {
+      throw new Error("Could not retrieve your user ID. Please contact support.");
     }
-  };
+
+    // 4. Save the user ID
+    localStorage.setItem("userId", userId);
+
+    navigate("/docdashboard");
+
+  } catch (err) {
+    console.error("Login Error:", err);
+    setError(err.message || "Login failed. Please try again.");
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   return (
     <div className="p-8 bg-[#E6E2F2]">

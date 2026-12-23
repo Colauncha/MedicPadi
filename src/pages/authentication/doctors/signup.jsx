@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Link, useNavigate } from "react-router";
-import { createUser, loginUser, sendVerificationMail } from "../../../api/auth.api";
+import { createUser, sendVerificationMail } from "../../../api/auth.api";
 import google from "../../../assets/google.svg";
 import doctor from "../../../assets/doctor.png";
 import apple from "../../../assets/apple.svg";
@@ -63,38 +63,35 @@ export default function DoctorSignup() {
     });
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  
+const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  try {
+    setIsLoading(true);
+    setError("");
+
+    await createUser(formData);
 
     try {
-      setIsLoading(true);
-      setError("");
-
-      const result = await createUser(formData);
-      console.log("User created:", result);
-      try {
-        await loginUser({
-          email: formData.email,
-          password: formData.password,
-        });
-      } catch (loginErr) {
-        console.warn("Auto-login after signup failed:", loginErr.message);
-      }
-
-      try {
-        await sendVerificationMail(formData.email);
-      } catch (verifyErr) {
-        console.warn("Could not send verification email:", verifyErr.message);
-      }
-
-      navigate("/doctor-profile");
-    } catch (err) {
-      console.error(err.message);
-      setError(err.message || "Failed to create account. Please try again.");
-    } finally {
-      setIsLoading(false);
+      await sendVerificationMail(formData.email);
+    } catch (verifyErr) {
+      console.warn(
+        "Could not send verification email:",
+        verifyErr.message
+      );
     }
-  };
+
+    // Redirect to login after successful registration
+    navigate("/doctor-signin");
+  } catch (err) {
+    console.error(err.message);
+    setError(err.message || "Failed to create account. Please try again.");
+  } finally {
+    setIsLoading(false);
+  }
+};
+
 
   return (
     <div className="p-8 bg-[#E6E2F2]">

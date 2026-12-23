@@ -56,6 +56,8 @@ const AppointmentDetails = ({
   actionLoading,
   joinLoading,
 }) => {
+  const [copied, setCopied] = useState(false);
+
   if (!appointment) {
     return (
       <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm">
@@ -74,16 +76,28 @@ const AppointmentDetails = ({
 
       <div className="bg-[#F3F4FF] rounded-xl p-4 flex gap-3 items-start">
         <div className="w-14 h-14 rounded-full bg-gray-300 overflow-hidden flex-shrink-0">
-          <div className="w-full h-full bg-gradient-to-br from-purple-200 to-blue-200" />
-        </div>
+  {appointment.patient?.profilePicture?.url ? (
+    <img
+      src={appointment.patient.profilePicture.url}
+      alt="Patient"
+      className="w-full h-full object-cover"
+    />
+  ) : (
+    <div className="w-full h-full bg-gradient-to-br from-purple-200 to-blue-200 flex items-center justify-center">
+      <span className="text-white text-lg font-semibold">
+        {appointment.patient?.firstName?.charAt(0) || "P"}
+      </span>
+    </div>
+  )}
+</div>
 
         <div className="flex flex-col gap-1">
           <p className="font-semibold text-sm text-gray-800">
             {appointment.patient
-  ? `${appointment.patient.firstName || ""} ${
-      appointment.patient.lastName || ""
-    }`.trim() || "Patient"
-  : `Patient ${appointment.patient_id?.slice(0, 8) || ""}`}
+              ? `${appointment.patient.firstName || ""} ${
+                  appointment.patient.lastName || ""
+                }`.trim() || "Patient"
+              : `Patient ${appointment.patient_id?.slice(0, 8) || ""}`}
           </p>
 
           <p className="text-xs text-gray-500">
@@ -110,6 +124,29 @@ const AppointmentDetails = ({
           <p className="text-xs font-medium text-gray-700 truncate">
             {appointment.id || "—"}
           </p>
+          {appointment.patient_id && (
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(
+                    String(appointment.patient_id),
+                  );
+                  setCopied(true);
+
+                  setTimeout(() => {
+                    setCopied(false);
+                  }, 2000);
+                } catch (error) {
+                  console.error("Failed to copy Patient ID:", error);
+                }
+              }}
+              className="text-blue-600 hover:text-blue-800 text-xs font-medium"
+              title="Copy Patient ID"
+            >
+              {copied ? "Copied!" : "Copy"}
+            </button>
+          )}
         </div>
 
         <div>
@@ -133,46 +170,46 @@ const AppointmentDetails = ({
         <div>
           <p className="text-[10px] text-gray-400">Session length</p>
           <p className="text-xs font-medium text-gray-700">
-            {appointment.sessionLen
-              ? `${appointment.sessionLen} mins`
-              : "—"}
+            {appointment.sessionLen ? `${appointment.sessionLen} mins` : "—"}
           </p>
         </div>
       </div>
 
       <div>
-  <p className="text-[10px] text-gray-400">Payment Status</p>
-  <p
-    className={`text-xs font-medium ${
-      appointment.paymentStatus === "payment_confirmed"
-        ? "text-green-600"
-        : "text-yellow-500"
-    }`}
-  >
-    {appointment.paymentStatus
-      ? appointment.paymentStatus.replace("payment_", "").replace("_", " ")
-      : "—"}
-  </p>
-</div>
-
-<div>
-  <p className="text-[10px] text-gray-400">Doctor's Note</p>
-
-  <p className="text-xs font-medium text-gray-700 whitespace-pre-wrap">
-    {appointment.doctorsNote || "No doctor's note"}
-  </p>
-</div>
-
-{appointment.status === "confirmed" &&
-  appointment.paymentStatus === "completed" && (
-        <button
-          onClick={() => onJoin(appointment.id)}
-          disabled={joinLoading}
-          className="w-fit text-xs text-[#4A4AFF] border border-[#4A4AFF] rounded-lg px-4 py-1.5 hover:bg-[#F3F4FF] transition-colors disabled:opacity-60"
+        <p className="text-[10px] text-gray-400">Payment Status</p>
+        <p
+          className={`text-xs font-medium ${
+            appointment.paymentStatus === "payment_confirmed"
+              ? "text-green-600"
+              : "text-yellow-500"
+          }`}
         >
-          {joinLoading ? "Getting signature..." : "Join Call"}
-        </button>
-      )}
+          {appointment.paymentStatus
+            ? appointment.paymentStatus
+                .replace("payment_", "")
+                .replace("_", " ")
+            : "—"}
+        </p>
+      </div>
+
+      <div>
+        <p className="text-[10px] text-gray-400">Doctor's Note</p>
+
+        <p className="text-xs font-medium text-gray-700 whitespace-pre-wrap">
+          {appointment.doctorsNote || "No doctor's note"}
+        </p>
+      </div>
+
+      {appointment.status === "confirmed" &&
+        appointment.paymentStatus === "completed" && (
+          <button
+            onClick={() => onJoin(appointment.id)}
+            disabled={joinLoading}
+            className="w-fit text-xs text-[#4A4AFF] border border-[#4A4AFF] rounded-lg px-4 py-1.5 hover:bg-[#F3F4FF] transition-colors disabled:opacity-60"
+          >
+            {joinLoading ? "Getting signature..." : "Join Call"}
+          </button>
+        )}
 
       <div className="flex gap-2 mt-auto pt-2">
         {appointment.status === "pending" && (
@@ -190,7 +227,7 @@ const AppointmentDetails = ({
           <button
             onClick={() => onComplete(appointment.id)}
             disabled={actionLoading}
-            className="flex-1 text-xs bg-green-600 text-white px-3 py-2 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-60"
+            className="flex-1 text-xs bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg transition-colors disabled:opacity-60"
           >
             Mark Complete
           </button>
@@ -219,91 +256,85 @@ const AppointmentPage = () => {
   const [actionLoading, setActionLoading] = useState(false);
   const [joinLoading, setJoinLoading] = useState(false);
 
-const fetchForTab = useCallback(async (tab) => {
-  setLoading(true);
-  setError("");
+  const fetchForTab = useCallback(async (tab) => {
+    setLoading(true);
+    setError("");
 
-  try {
-    const statuses = [
-      "pending",
-      "scheduled",
-      "confirmed",
-      "completed",
-      "cancelled",
-    ];
+    try {
+      const statuses = [
+        "pending",
+        "scheduled",
+        "confirmed",
+        "completed",
+        "cancelled",
+      ];
 
-    const list = await listAppointmentsByStatuses(statuses);
+      const list = await listAppointmentsByStatuses(statuses);
 
-    const appointmentsWithPatients = await Promise.all(
-      list.map(async (appointment) => {
-        try {
-          if (!appointment.patient_id) {
+      const appointmentsWithPatients = await Promise.all(
+        list.map(async (appointment) => {
+          try {
+            if (!appointment.patient_id) {
+              return appointment;
+            }
+
+            const profile = await getProfileById(
+              appointment.patient_id,
+              "patient",
+            );
+
+            return {
+              ...appointment,
+              patient: profile?.profile || profile,
+            };
+          } catch (error) {
+            console.error(
+              `Failed to load patient ${appointment.patient_id}:`,
+              error,
+            );
+
             return appointment;
           }
+        }),
+      );
 
-          const profile = await getProfileById(
-            appointment.patient_id,
-            "patient"
-          );
+      const now = new Date();
 
-          return {
-            ...appointment,
-            patient: profile?.profile || profile,
-          };
-        } catch (error) {
-          console.error(
-            `Failed to load patient ${appointment.patient_id}:`,
-            error
-          );
+      const filteredAppointments = appointmentsWithPatients.filter(
+        (appointment) => {
+          const appointmentDate = new Date(appointment.appointment_time);
 
-          return appointment;
-        }
-      })
-    );
+          const isPastByDate = appointmentDate < now;
 
-    const now = new Date();
+          const isCompletedOrCancelled =
+            appointment.status === "completed" ||
+            appointment.status === "cancelled";
 
-    const filteredAppointments = appointmentsWithPatients.filter(
-      (appointment) => {
-        const appointmentDate = new Date(
-          appointment.appointment_time
-        );
+          if (tab === "upcoming") {
+            return !isPastByDate && !isCompletedOrCancelled;
+          }
 
-        const isPastByDate = appointmentDate < now;
+          return isPastByDate || isCompletedOrCancelled;
+        },
+      );
 
-        const isCompletedOrCancelled =
-          appointment.status === "completed" ||
-          appointment.status === "cancelled";
+      setAppointments(filteredAppointments);
 
-        if (tab === "upcoming") {
-          return !isPastByDate && !isCompletedOrCancelled;
-        }
-
-        return isPastByDate || isCompletedOrCancelled;
-      }
-    );
-
-    setAppointments(filteredAppointments);
-
-    setSelectedId(
-      filteredAppointments.length
-        ? filteredAppointments[0].id
-        : null
-    );
-  } catch (err) {
-    setError(err.message || "Failed to load appointments.");
-  } finally {
-    setLoading(false);
-  }
-}, []);
+      setSelectedId(
+        filteredAppointments.length ? filteredAppointments[0].id : null,
+      );
+    } catch (err) {
+      setError(err.message || "Failed to load appointments.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     fetchForTab(activeTab);
   }, [activeTab, fetchForTab]);
 
-  const selectedAppointment = appointments.find(
-    (a) => a.id === selectedId
-  );
+  const selectedAppointment = appointments.find((a) => a.id === selectedId);
 
   const runAction = async (action, id) => {
     setActionLoading(true);
@@ -320,23 +351,23 @@ const fetchForTab = useCallback(async (tab) => {
   };
 
   const handleJoin = async (id) => {
-  setJoinLoading(true);
-  setError("");
+    setJoinLoading(true);
+    setError("");
 
-  try {
-    const appointment = appointments.find((item) => item.id === id);
+    try {
+      const appointment = appointments.find((item) => item.id === id);
 
-    if (!appointment?.join_link) {
-      throw new Error("Meeting link is not available for this appointment.");
+      if (!appointment?.join_link) {
+        throw new Error("Meeting link is not available for this appointment.");
+      }
+
+      window.open(appointment.join_link, "_blank", "noopener,noreferrer");
+    } catch (err) {
+      setError(err.message || "Could not join the appointment.");
+    } finally {
+      setJoinLoading(false);
     }
-
-    window.open(appointment.join_link, "_blank", "noopener,noreferrer");
-  } catch (err) {
-    setError(err.message || "Could not join the appointment.");
-  } finally {
-    setJoinLoading(false);
-  }
-};
+  };
 
   return (
     <DashboardLayout>
@@ -397,101 +428,99 @@ const fetchForTab = useCallback(async (tab) => {
               )}
 
               {!loading &&
-  appointments.map((appt) => {
-    const { date, time } = formatDateTime(
-      appt.appointment_time
-    );
+                appointments.map((appt) => {
+                  const { date, time } = formatDateTime(appt.appointment_time);
 
-    return (
-      <React.Fragment key={appt.id}>
-        {/* Mobile Appointment Card */}
-        <div
-          onClick={() => setSelectedId(appt.id)}
-          className={`md:hidden p-4 border-b border-gray-100 cursor-pointer ${
-            selectedId === appt.id ? "bg-[#F3F4FF]" : "bg-white"
-          }`}
-        >
-          <div className="flex justify-between items-start gap-3 mb-3">
-            <div>
-              <p className="text-sm font-semibold text-gray-800">
-                {appt.patient
-                  ? `${appt.patient.firstName || ""} ${
-                      appt.patient.lastName || ""
-                    }`.trim() || "Patient"
-                  : "Patient"}
-              </p>
+                  return (
+                    <React.Fragment key={appt.id}>
+                      {/* Mobile Appointment Card */}
+                      <div
+                        onClick={() => setSelectedId(appt.id)}
+                        className={`md:hidden p-4 border-b border-gray-100 cursor-pointer ${
+                          selectedId === appt.id ? "bg-[#F3F4FF]" : "bg-white"
+                        }`}
+                      >
+                        <div className="flex justify-between items-start gap-3 mb-3">
+                          <div>
+                            <p className="text-sm font-semibold text-gray-800">
+                              {appt.patient
+                                ? `${appt.patient.firstName || ""} ${
+                                    appt.patient.lastName || ""
+                                  }`.trim() || "Patient"
+                                : "Patient"}
+                            </p>
 
-              <p className="text-xs text-gray-500 mt-1">
-                {appt.description || "Consultation"}
-              </p>
-            </div>
+                            <p className="text-xs text-gray-500 mt-1">
+                              {appt.description || "Consultation"}
+                            </p>
+                          </div>
 
-            <StatusBadge status={appt.status} />
-          </div>
+                          <StatusBadge status={appt.status} />
+                        </div>
 
-          <div className="flex justify-between items-center gap-3">
-            <div>
-              <p className="text-xs text-gray-600">{date}</p>
-              <p className="text-[11px] text-gray-400">{time}</p>
-            </div>
+                        <div className="flex justify-between items-center gap-3">
+                          <div>
+                            <p className="text-xs text-gray-600">{date}</p>
+                            <p className="text-[11px] text-gray-400">{time}</p>
+                          </div>
 
-            <button
-              type="button"
-              className="text-xs bg-[#4A4AFF] text-white px-4 py-2 rounded-lg"
-              onClick={(e) => {
-                e.stopPropagation();
-                setSelectedId(appt.id);
-              }}
-            >
-              View
-            </button>
-          </div>
-        </div>
+                          <button
+                            type="button"
+                            className="text-xs bg-[#4A4AFF] text-white px-4 py-2 rounded-lg"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedId(appt.id);
+                            }}
+                          >
+                            View
+                          </button>
+                        </div>
+                      </div>
 
-        {/* Desktop Appointment Row */}
-        <div
-          className={`hidden md:grid grid-cols-[1.5fr_1fr_1fr_1fr_auto] gap-2 items-center px-4 py-3 cursor-pointer transition-colors ${
-            selectedId === appt.id
-              ? "bg-[#F3F4FF]"
-              : "hover:bg-gray-50"
-          }`}
-          onClick={() => setSelectedId(appt.id)}
-        >
-          <div>
-            <p className="text-xs font-medium text-gray-700">
-              {date}
-            </p>
-            <p className="text-[11px] text-gray-400">{time}</p>
-          </div>
+                      {/* Desktop Appointment Row */}
+                      <div
+                        className={`hidden md:grid grid-cols-[1.5fr_1fr_1fr_1fr_auto] gap-2 items-center px-4 py-3 cursor-pointer transition-colors ${
+                          selectedId === appt.id
+                            ? "bg-[#F3F4FF]"
+                            : "hover:bg-gray-50"
+                        }`}
+                        onClick={() => setSelectedId(appt.id)}
+                      >
+                        <div>
+                          <p className="text-xs font-medium text-gray-700">
+                            {date}
+                          </p>
+                          <p className="text-[11px] text-gray-400">{time}</p>
+                        </div>
 
-          <span className="text-xs text-[#4A4AFF] font-medium truncate">
-            {appt.description || "Consultation"}
-          </span>
+                        <span className="text-xs text-[#4A4AFF] font-medium truncate">
+                          {appt.description || "Consultation"}
+                        </span>
 
-          <span className="text-xs text-gray-600">
-            {appt.patient
-              ? `${appt.patient.firstName || ""} ${
-                  appt.patient.lastName || ""
-                }`.trim() || "Patient"
-              : "Patient"}
-          </span>
+                        <span className="text-xs text-gray-600">
+                          {appt.patient
+                            ? `${appt.patient.firstName || ""} ${
+                                appt.patient.lastName || ""
+                              }`.trim() || "Patient"
+                            : "Patient"}
+                        </span>
 
-          <StatusBadge status={appt.status} />
+                        <StatusBadge status={appt.status} />
 
-          <button
-            type="button"
-            className="text-xs bg-[#4A4AFF] text-white px-3 py-1.5 rounded-lg w-14"
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedId(appt.id);
-            }}
-          >
-            View
-          </button>
-        </div>
-      </React.Fragment>
-    );
-  })}
+                        <button
+                          type="button"
+                          className="text-xs bg-[#4A4AFF] text-white px-3 py-1.5 rounded-lg w-14"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedId(appt.id);
+                          }}
+                        >
+                          View
+                        </button>
+                      </div>
+                    </React.Fragment>
+                  );
+                })}
             </div>
           </div>
 
